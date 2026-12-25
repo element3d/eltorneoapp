@@ -1098,7 +1098,7 @@ function CarsPage({ route }): JSX.Element {
       return <TrailerItem navigation={navigation} onViewPress={onShowTrailer} trailer={trailer} />
     }
     if (!mathOfDay) return;
-    return <LiveMatchItem match={mathOfDay} matches={matches} showLeagueVideo={false} leagueName={selectedLeague.name} navigation={navigation} showPredict={false} showLeague={false} />
+    return <LiveMatchItem match={mathOfDay} matches={matches} showLeagueVideo={false} leagueName={selectedLeague.name} navigation={navigation} showPredict={false} showLeague={true} />
   }
 
   function onShowTrailer() {

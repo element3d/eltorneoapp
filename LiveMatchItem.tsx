@@ -9,6 +9,7 @@ import GoalsIcon from './assets/goals.svg';
 import EventsYIcon from './assets/s_colored_dark.svg'
 import PS5Icon from './assets/ps5.svg'
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import DiamondIcon from './assets/diamond.svg'
 
 import { useEffect, useState } from "react"
 import { EGAME_BEATBET, EGAME_CAREER, EGAME_EFOOTBALL, EGAME_ELTORNEO, EGAME_FIREBALL, EGAME_WORLD_CUP } from "./GamepadMenu"
@@ -285,6 +286,10 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
         const country = encodeURIComponent(m.league_country || '');
         const special = encodeURIComponent(m.special_match_title || '');
 
+        if (match.league >= 1000) {
+            return `${SERVER_BASE_URL}/data/leagues/UEFA WC Quialification_banner.jpg`;
+        }
+
         if (Colors.mode == 3) {
             if (isSpecial() && match.special_match_title.length) {
                 return `${SERVER_BASE_URL}/data/special/${special}.png${cache}`;
@@ -293,7 +298,7 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
             return `${SERVER_BASE_URL}/data/leagues/${leagueName}_banner_fc26.jpg${cache}`;
         }
 
-         if (Colors.mode == 4) {
+        if (Colors.mode == 4) {
             if (isSpecial() && match.special_match_title.length) {
                 return `${SERVER_BASE_URL}/data/special/${special}.png${cache}`;
             }
@@ -370,6 +375,12 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
         return 'black'
     }
 
+    function getBetName(bet) {
+        if (bet == 'w1' || bet == 'w2') return bet.toUpperCase();
+        if (bet == 'x1') return "1X";
+        if (bet == 'x2') return "2X";
+    }
+
     function getEFootballPredictTeamName(eFootballPredict) {
         const teamId = eFootballPredict.team_id;
         if (eFootballPredict.status == 1) {
@@ -383,6 +394,12 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
         }
         if (teamId == match.team1.id) return match.team1.shortName
         if (teamId == match.team2.id) return match.team2.shortName
+    }
+
+    function showOfficialPrediction() {
+        if (game != EGAME_ELTORNEO) return false;
+        if (m.predict && m.predict?.team1_score > -1 && m.predict?.team2_score > -1) return false
+        return !!m.officialPrediction;
     }
 
     function renderPredictPanel() {
@@ -523,6 +540,56 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                         }}>90</Text>
                     </View> : null}
 
+                </View>
+            }
+            else if (showOfficialPrediction()) {
+                return <View style={{
+                    padding: 6,
+                    flexDirection: 'row',
+                }}>
+                    <View style={{
+                        height: 24,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: 'white',
+                        flexDirection: 'row',
+                        paddingHorizontal: 20,
+                        paddingRight: 10,
+                        borderRadius: 12,
+                        // borderWidth: 1,   
+                        // borderColor: Colors.success
+                    }}>
+                        <Text style={{
+                            color: 'black',
+                            fontFamily: 'Roboto-Bold',
+                        }}>{strings.prediction}</Text>
+                        <Text style={{
+                            marginLeft: 6,
+                            color: 'black',
+                            fontFamily: 'Roboto-Bold',
+                        }}>{getBetName(match.officialPrediction.bet)}</Text>
+                        <Text style={{
+                            fontFamily: 'Roboto-Bold',
+                            color: '#AEAEB2',
+                        }}>({match.officialPrediction.odd.toFixed(2)})</Text>
+                        <View style={{
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexDirection: 'row',
+                            marginLeft: 10,
+                        }}>
+                            {match.officialPrediction.amount == 1 ?
+                                <DiamondIcon width={16} height={16} />
+                                : <View style={{
+                                    flexDirection: 'row'
+                                }}>
+                                    <DiamondIcon width={16} height={16} />
+                                    <DiamondIcon width={16} height={16} style={{
+                                        marginLeft: 2
+                                    }} />
+                                </View>}
+                        </View>
+                    </View>
                 </View>
             }
             return <View style={{
@@ -790,7 +857,7 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                 />
             </View> : null} */}
 
-            {isSpecial() && match.has_special_video && isPlaying ?
+            {/* {isSpecial() && match.has_special_video && isPlaying ?
                 <View pointerEvents="none" style={{
                     width: '100%',
                     height: '100%',
@@ -828,7 +895,7 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                         }}
                     />
                 </View>
-                : null}
+                : null} */}
             {isSpecial() ? <TouchableOpacity activeOpacity={.6} onPress={onShowBG}
                 style={{
                     zIndex: 1,
@@ -883,7 +950,6 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                             height: 30,
                             justifyContent: 'center'
                         }}>
-
                             {isSpecial() && !showLeague ? <Text style={{
                                 fontSize: 17,
                                 fontFamily: "Roboto-ExtraBold",
@@ -891,22 +957,32 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                                 // fontWeight: 'bold',
                                 color: 'white'
                             }}>{m.special_match_tr_title}</Text> :
-                                <Text style={{
-                                    fontSize: getFontSize(),
-                                    fontFamily: getFont(),
-                                    // fontFamily: "Roboto-ExtraBold",
-                                    // fontWeight: 'bold',
-                                    color: 'white'
-                                }}>{getLeagueName()}</Text>
+                                null
                             }
-                            <Text style={{
+                            {showLeague ? <Text style={{
+                                fontSize: getFontSize(),
+                                fontFamily: getFont(),
+                                // fontFamily: "Roboto-ExtraBold",
+                                // fontWeight: 'bold',
+                                color: 'white'
+                            }}>{getLeagueName()}</Text> : null}
+                            {!showLeague && (match.bet_only || match.officialPrediction) ? <Text style={{
+                                fontSize: 17,
+                                fontFamily: "Roboto-ExtraBold",
+                                // marginBottom: 10,
+                                // fontWeight: 'bold',
+                                color: 'white'
+                            }}>{strings.official_prediction}</Text> : null}
+                            {showLeague ? <Text style={{
                                 color: '#AEAEB2',
                                 fontSize: 10,
                                 // backgroundColor: 'red',
                                 marginTop: -2,
                                 // lineHeight: 10,
                                 fontFamily: "Roboto-ExtraBold",
-                            }}>{dataManager.getWeekTitle({ week: m.week, type: m.week_type })}</Text>
+                            }}>{dataManager.getWeekTitle({ week: m.week, type: m.week_type })}</Text> : <View style={{
+                                height: 10
+                            }}></View>}
                         </View>}
                 </View>
 
@@ -917,11 +993,12 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                     justifyContent: 'center',
                     flexDirection: 'row'
                 }}>
-                    <TeamItem team={m.team1} league={m.league} isHome={true} compact={true} weekType={match.weekType} />
+                    <TeamItem team={m.team1} league={m.league} isHome={true} compact={true} weekType={match.weekType} betOnly={match.bet_only} />
                     {renderScorePanel()}
-                    <TeamItem team={m.team2} league={m.league} compact={true} weekType={match.weekType} />
+                    <TeamItem team={m.team2} league={m.league} compact={true} weekType={match.weekType} betOnly={match.bet_only} />
 
                 </View>
+
                 {showPredict ? <View style={{
                     padding: 4,
                 }}>
@@ -960,6 +1037,23 @@ export default function LiveMatchItem({ match, matches, leagueName, navigation, 
                         fontSize: 11,
                         color: dataManager.getEFootballPredictBorderColor(match.eFootballPredict, match.is_special)
                     }}>{strings.points}: {getEFootballPoints(match.eFootballPredict)}</Text>
+                </View> : null}
+                {showOfficialPrediction() && match.officialPrediction.status != 'pending' ? <View style={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 8,
+                    borderRadius: 6,
+                    paddingLeft: 5,
+                    paddingRight: 5,
+                    borderWidth: 1,
+                    borderColor: dataManager.getOfficialPredictionColor(match.officialPrediction),
+                    backgroundColor: dataManager.getOfficialPredictionBGColor(match.officialPrediction)
+                }}>
+                    <Text style={{
+                        fontFamily: 'Roboto-Bold',
+                        fontSize: 11,
+                        color: dataManager.getOfficialPredictionColor(match.officialPrediction)
+                    }}>{match.officialPrediction.status == 'won' ? strings.won1 : strings.lost1}</Text>
                 </View> : null}
             </View>
         </TouchableOpacity>

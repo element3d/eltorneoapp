@@ -101,8 +101,8 @@ class DataManager {
                     eFootballGamepadX = this.settings.eFootballGamepadX;
                 }
                 this.settings = data[0]
-                this.settings.showBeatBetOfficial = false,
-                    this.settings.game = game;
+                // this.settings.showBeatBetOfficial = true,
+                this.settings.game = game;
                 this.settings.eFootballGamepadX = eFootballGamepadX;
                 this.settings.blockForAd = false
                 if (this.settings.newUser) {
@@ -275,6 +275,16 @@ class DataManager {
         if (p.status == 1) return '#00C56619'
         if (p.status == 2) return '#FF474719'
         if (p.status == 3) return '#FF474719'
+    }
+
+    getOfficialPredictionBGColor(p) {
+        if (p.status == 'won') return '#00C56619';
+        return '#FF474719';
+    }
+
+    getOfficialPredictionColor(p) {
+        if (p.status == 'won') return Colors.success;
+        return Colors.fail;
     }
 
     getPredictBgColor(p, isSpecial = false) {

@@ -171,6 +171,9 @@ function CalendarPage({ route }): JSX.Element {
   };
 
   function getLeagueImageUrl(m) {
+    if (m.bet_only) {
+      return `https://media.api-sports.io/football/leagues/${m.league_api_id}.png`
+    }
     if (Colors.mode == 1) return `${SERVER_BASE_URL}/data/leagues/${m.league_name}${m.league_country}_colored.png${dataManager.getImageCacheTime()}`
     else return `${SERVER_BASE_URL}/data/leagues/${m.league_name}${m.league_country}.png${dataManager.getImageCacheTime()}`
   }
@@ -319,8 +322,8 @@ function CalendarPage({ route }): JSX.Element {
                     }}>{dataManager.getWeekTitle({ week: m.week, type: m.weekType })}</Text>
                   </View>
                 </View> : null}
-                {m.is_special ? <LiveMatchItem match={m} marginBottom={10} matches={matches} navigation={navigation} showPredict={true} showLeague={false} playVideo={m.special_match_title ? playingVideo == m.special_match_title : false} /> :
-                  <MatchItem onPress={() => { onNavMatch(m) }} match={m} onShowMatchPreview={onShowMatchPreview} onShowMatchTrailer={onShowMatchTrailer} />
+                {m.is_special ? <LiveMatchItem match={m} marginBottom={10} matches={matches} navigation={navigation} showPredict={true} showLeague={false} playVideo={false} /> :
+                  <MatchItem onPress={() => { onNavMatch(m) }} match={m} onShowMatchPreview={onShowMatchPreview} onShowMatchTrailer={onShowMatchTrailer} showLeague={false} />
                 }
               </View>
             })}

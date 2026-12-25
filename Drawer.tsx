@@ -394,7 +394,7 @@ export default function Drawer({ onClose, navigation, setMode }) {
                 }}>{strings.trailers_page}</Text>
             </TouchableOpacity>
 
-            {dataManager.getSettings()?.showBeatBetOfficial ? <TouchableOpacity activeOpacity={.8} onPress={onNavBeatBetOfficial} style={{
+            {dataManager.getSettings()?.showBeatBetOfficial && dataManager.getSettings().game == EGAME_ELTORNEO ? <TouchableOpacity activeOpacity={.8} onPress={onNavBeatBetOfficial} style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 height: 50,

@@ -13,14 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import CalendarIcon from './assets/calendar_black.svg';
 import CalendarWhiteIcon from './assets/calendar_white.svg';
-import GamesIcon from './assets/games.svg';
-import GoalsIcon from './assets/goals.svg';
-import AssistIcon from './assets/assist.svg';
-import BadIcon from './assets/semibad.svg';
-import GoodIcon from './assets/good.svg';
-import StarIcon from './assets/semiup.svg';
-import UpIcon from './assets/up.svg';
-import BottomIcon from './assets/bottom.svg';
+import DiamondIcon from './assets/diamond.svg'
+
 
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomNavBar, { EPAGE_CALENDAR } from './BottomNavBar';
@@ -157,23 +151,6 @@ function BeatBetOfficialPage({ route }): JSX.Element {
             });
     }
 
-    function onShowMatchPreview(match) {
-        match.isTeaser = false
-        setShowMatchPreview(match)
-        setPreviewMatch(match)
-    }
-
-    function onShowMatchTrailer(match) {
-        match.isTeaser = true
-        setShowMatchPreview(match)
-        setPreviewMatch(match)
-    }
-
-    function getPlayerName(player1) {
-        if (player1.number <= 0) return player1.name;
-        return `${player1.number}. ${player1.name}`;
-    }
-
     function renderMatches() {
         if (loading) return
         let currMatchDate = null;
@@ -214,7 +191,7 @@ function BeatBetOfficialPage({ route }): JSX.Element {
                         }}>{moment(currMatchDate).format('DD')} {strings[moment(currMatchDate).format('MMM').toLowerCase()]} {moment(currMatchDate).format('YYYY')}</Text>
                     </View>
                 ) : null}
-                {item.is_special ? <LiveMatchItem match={item} isAIUser={dataManager.getSettings().showBeatBetOfficial} matches={matches} navigation={navigation} showPredict={true} leagueName={item.league.name}></LiveMatchItem> : <MatchItem showLeague={true} onPress={() => onNavMatch(item)} match={item} onShowMatchPreview={onShowMatchPreview} onShowMatchTrailer={onShowMatchTrailer} />}
+                <MatchItem showLeague={true} onPress={() => onNavMatch(item)} match={item} />
             </View>
         }) : null}
         </View>
@@ -233,15 +210,17 @@ function BeatBetOfficialPage({ route }): JSX.Element {
     }
 
     function getBalanceSign() {
-        if (user.balance > 0) return '+'
-        if (user.balance < 0) return ''
+        const balance = dataManager.getSettings().balance;
+        if (balance > 0) return '+'
+        if (balance < 0) return ''
         return ''
     }
 
     function getBalanceColor() {
-        if (user.balance > 0) return Colors.success
-        if (user.balance < 0) return Colors.fail
-        return 'white'
+        const balance = dataManager.getSettings().balance;
+        if (balance > 0) return Colors.success
+        if (balance < 0) return Colors.fail
+        return Colors.titleColor
     }
 
     function getBalanceBGColor() {
@@ -291,44 +270,49 @@ function BeatBetOfficialPage({ route }): JSX.Element {
                             alignItems: 'flex-end',
                         }}>
                             <View style={{
-                                width: 60,
-                                height: 60,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                backgroundColor: 'gold',
-                                borderRadius: 10
+                                flexDirection: 'row'
                             }}>
-                                <Text style={{
-                                    color: 'black',
-                                    fontFamily: 'Roboto-ExtraBold',
-                                    fontSize: 36
-                                }}>AI</Text>
-                            </View>
+                                <View style={{
+                                    width: 60,
+                                    height: 60,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: 'gold',
+                                    borderRadius: 10
+                                }}>
+                                    <Text style={{
+                                        color: 'black',
+                                        fontFamily: 'Roboto-ExtraBold',
+                                        fontSize: 36
+                                    }}>AI</Text>
+                                </View>
 
-                            <View style={{
-                                justifyContent: 'flex-end',
-                                flex: 1,
-                                marginLeft: 10,
-                                marginBottom: 4,
-                            }}>
-                                <Text style={{
-                                    color: Colors.titleColor,
-                                    fontSize: 18,
-                                    fontFamily: 'Roboto-Bold'
-                                }}>{'Beat Bet AI'}</Text>
-                                <Text style={{
-                                    color: '#AEAEB2',
-                                    fontSize: 14,
-                                    marginTop: -3,
-                                    fontFamily: 'Roboto-Bold',
-                                }}>{strings.official_predictions}</Text>
+                                <View style={{
+                                    justifyContent: 'flex-end',
+                                    // flex: 1,
+                                    marginLeft: 10,
+                                    // marginBottom: 1,
+                                }}>
+                                    <Text style={{
+                                        color: Colors.titleColor,
+                                        fontSize: 18,
+                                        fontFamily: 'Roboto-Bold'
+                                    }}>{'Beat Bet AI'}</Text>
+                                    <Text style={{
+                                        color: '#AEAEB2',
+                                        fontSize: 14,
+                                        marginTop: -3,
+                                        fontFamily: 'Roboto-Bold',
+                                    }}>{strings.official_predictions}</Text>
+                                </View>
                             </View>
                             <View style={{
                                 flexDirection: 'column',
                                 alignItems: 'center',
+                                marginLeft: 'auto',
                                 justifyContent: 'center'
                             }}>
-                                <View style={{
+                                {/* <View style={{
                                     // width: 60,
                                     paddingHorizontal: 10,
                                     height: 32,
@@ -344,12 +328,23 @@ function BeatBetOfficialPage({ route }): JSX.Element {
                                         fontFamily: 'Roboto-ExtraBold',
                                         fontSize: 16
                                     }}>{getBalanceSign()}{user.balance.toFixed(2)}$</Text>
+                                </View> */}
+                                <DiamondIcon width={40} height={40} />
+                                <View style={{
+                                    flexDirection: 'row'
+                                }}>
+                                    <Text style={{
+                                        color: '#AEAEB2',
+                                        // fontSize: 16,
+                                        fontFamily: 'Roboto-Bold'
+                                    }}>{strings.balance}</Text>
+                                    <Text style={{
+                                        marginLeft: 4,
+                                        color: getBalanceColor(),
+                                        // fontSize: 16,
+                                        fontFamily: 'Roboto-Bold'
+                                    }}>({getBalanceSign()}{dataManager.getSettings().balance})</Text>
                                 </View>
-                                <Text style={{
-                                    color: '#AEAEB2',
-                                    fontSize: 16,
-                                    fontFamily: 'Roboto-Bold'
-                                }}>{strings.balance}</Text>
                             </View>
                         </View>
                     </View>

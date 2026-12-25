@@ -9,10 +9,17 @@ import FAIcon from 'react-native-vector-icons/FontAwesome5';
 import strings from "./Strings";
 import authManager from "./AuthManager";
 import SERVER_BASE_URL from "./AppConfig";
+import DiamondIcon from './assets/diamond.svg'
 
 export default function MatchBeatBetPanel({ navigation, predict, match, beatBet }) {
-
     function getAiTeamName() {
+        if (beatBet.bet == 'w1') {
+            return match.team1.shortName + ' - ' + strings.ai_predict_win;
+        }
+        if (beatBet.bet == 'w2') {
+            return match.team2.shortName + ' - ' + strings.ai_predict_win;
+        }
+
         if (beatBet.bet == 'x2') {
             return match.team2.shortName + ' - ' + strings.ai_predict_not_loose;
         }
@@ -60,7 +67,7 @@ export default function MatchBeatBetPanel({ navigation, predict, match, beatBet 
 
         // if (!authManager.getMeSync() || !predict) return false
 
-        return false;
+        return true;
     }
 
     function getError() {
@@ -106,7 +113,7 @@ export default function MatchBeatBetPanel({ navigation, predict, match, beatBet 
                 fontSize: 14,
                 fontWeight: 'bold',
                 marginBottom: 4
-            }}>{strings.beat_bet}</Text>
+            }}>{strings.official_prediction}</Text>
         </View>
 
         <View style={{
@@ -116,11 +123,8 @@ export default function MatchBeatBetPanel({ navigation, predict, match, beatBet 
                 width: '100%',
                 borderRadius: 12,
                 minHeight: 60,
-
                 flexDirection: 'row',
-
                 overflow: 'hidden',
-                // backgroundColor: Colors.gray800,
                 backgroundColor: '#37003C',
                 alignItems: 'center'
             }}>
@@ -156,10 +160,6 @@ export default function MatchBeatBetPanel({ navigation, predict, match, beatBet 
                         }}>AI</Text>
                     </View>
 
-                    {/* <BBIcon width={32} height={32} style={{
-                        marginLeft: 10
-                    }} /> */}
-
                     <View style={{
                         marginLeft: 10,
                         flex: 1,
@@ -181,14 +181,28 @@ export default function MatchBeatBetPanel({ navigation, predict, match, beatBet 
                                 fontSize: 15,
                                 lineHeight: 20,
                                 fontWeight: 'bold'
-                            }}>{getAiTeamName()} {getAiType()}</Text>
-                             <Text style={{
-                                marginLeft: 2,
+                            }}>{getAiTeamName()}</Text>
+                            <Text style={{
+                                marginLeft: 8,
                                 color: 'white',
                                 fontSize: 15,
                                 lineHeight: 20,
                                 fontWeight: 'bold'
-                            }}>{getBetString(beatBet.bet)} ({beatBet.odd})</Text>
+                            }}>{getBetString(beatBet.bet)} ({beatBet.odd.toFixed(2)})</Text>
+
+                            <View style={{
+                                marginLeft: 8
+                            }}>
+                                {beatBet.amount == 1 ? <DiamondIcon width={18} height={18} />
+                                    : <View style={{
+                                        flexDirection: 'row'
+                                    }}>
+                                        <DiamondIcon width={18} height={18} />
+                                        <DiamondIcon width={18} height={18} style={{
+                                            marginLeft: 6
+                                        }} />
+                                    </View>}
+                            </View>
                         </View> : <View style={{
                             flexDirection: 'row'
                         }}>
@@ -201,13 +215,12 @@ export default function MatchBeatBetPanel({ navigation, predict, match, beatBet 
                         </View>}
                     </View>
 
-                    {beatBet.status > -1 || !showPredict() ? <View style={{
+                    {beatBet.status != 'pending' ? <View style={{
                         position: 'absolute',
                         right: 10,
                         top: 5
                     }}>
-                        {showPredict() ? <FAIcon name={beatBet.status == 2 ? "times" : 'check'} size={18} color={beatBet.status == 2 ? '#FF4747' : '#00C566'} />
-                            : <FAIcon name={'lock'} color={'white'} size={14} />}
+                        <FAIcon name={beatBet.status == "lost" ? "times" : 'check'} size={18} color={beatBet.status == "lost" ? '#FF4747' : '#00C566'} />
                     </View> : null}
                 </View>
             </TouchableOpacity>

@@ -21,6 +21,7 @@ import CleanSheetIcon from './assets/clean.svg';
 
 import PS5Icon from './assets/ps5.svg'
 import PS5BlackIcon from './assets/ps5_black.svg'
+import DiamondIcon from './assets/diamond.svg'
 
 export default function MatchItem({ onPress, match, showLeague, onShowMatchPreview, onShowMatchTrailer, showDate = false }) {
   function getTime(ts) {
@@ -105,6 +106,9 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
   }
 
   function getLeagueIcon(match) {
+    if (match.bet_only) {
+      return `https://media.api-sports.io/football/leagues/${match.league_api_id}.png`
+    }
     if (Colors.mode == 1 && !match.is_special)
       return `${SERVER_BASE_URL}/data/leagues/${match.league.name}${match.league.country}_colored.png${dataManager.getImageCacheTime()}`
 
@@ -265,6 +269,12 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
     if (teamId == match.team2.id) return match.team2.shortName
   }
 
+  function getBetName(bet) {
+    if (bet == 'w1' || bet == 'w2') return bet.toUpperCase();
+    if (bet == 'x1') return "1X";
+    if (bet == 'x2') return "2X";
+  }
+
   function getCareerPredictView() {
     const views = []
 
@@ -409,6 +419,11 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
     }}>{views}</View>
   }
 
+  function showOfficialPrediction() {
+    if (hasPredict()) return false;
+    return match.officialPrediction && (match.officialPrediction.status == 'won' || match.officialPrediction.status == 'lost')
+  }
+
   function getEFootballPoints(p) {
     let sign = '';
     if (p.points > 0) sign = '+';
@@ -443,7 +458,7 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
           top: 0,
         }}></Image> : null}
 
-        {hasPredict() || hasBet() || hasFireballPredict() || hasEFootballPredict() ? <View style={{
+        {hasPredict() || hasBet() || hasFireballPredict() || hasEFootballPredict() || match.officialPrediction ? <View style={{
           height: showLeague || match.is_special ? 0 : 20
         }}></View> : null}
 
@@ -540,11 +555,16 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
               color: match.is_special ? 'white' : Colors.titleColor,
               fontFamily: 'OpenSans-ExtraBold'
             }}>{match.team1.shortName}</Text>
-            <Image src={`${SERVER_BASE_URL}/data/teams/150x150/${match.team1.name.replace(/ö/g, 'o')}.png${dataManager.getImageCacheTime()}`} style={{
+            {!match.bet_only ? <Image src={`${SERVER_BASE_URL}/data/teams/150x150/${match.team1.name.replace(/ö/g, 'o')}.png${dataManager.getImageCacheTime()}`} style={{
               width: 36,
               height: 36,
               objectFit: 'contain'
-            }} />
+            }} /> :
+              <Image src={`https://media.api-sports.io/football/teams/${match.team1.apiId}.png`} style={{
+                width: 36,
+                height: 36,
+                objectFit: 'contain'
+              }} />}
           </View>
           {!isMatchEnded() ?
             <View style={{
@@ -646,11 +666,16 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
             alignItems: 'center',
             justifyContent: 'flex-start'
           }}>
-            <Image src={`${SERVER_BASE_URL}/data/teams/150x150/${match.team2.name.replace(/ö/g, 'o')}.png${dataManager.getImageCacheTime()}`} style={{
+            {!match.bet_only ? <Image src={`${SERVER_BASE_URL}/data/teams/150x150/${match.team2.name.replace(/ö/g, 'o')}.png${dataManager.getImageCacheTime()}`} style={{
               width: 36,
               height: 36,
               objectFit: 'contain'
-            }} />
+            }} /> :
+              <Image src={`https://media.api-sports.io/football/teams/${match.team2.apiId}.png`} style={{
+                width: 36,
+                height: 36,
+                objectFit: 'contain'
+              }} />}
             <Text style={{
               textAlign: 'center',
               // overflow: 'hidden',
@@ -722,6 +747,59 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
                 color: get90TitleColor()
               }}>90</Text>
             </View> : null}
+          </View>
+        </View> : null}
+
+        {match.officialPrediction && !hasPredict() ? <View style={{
+          height: 24,
+          alignItems: 'center',
+          // backgroundColor: 'red',
+          flexDirection: 'row',
+        }}>
+          <View style={{
+            height: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: Colors.predictBGColor,
+            flexDirection: 'row',
+            paddingHorizontal: 12,
+            paddingRight: 10,
+            borderRadius: 20,
+            marginTop: 2,
+            borderColor: Colors.success
+          }}>
+            <Text style={{
+              color: Colors.titleColor,
+              fontFamily: 'Roboto-Bold',
+            }}>{strings.prediction}</Text>
+            <Text style={{
+              marginLeft: 6,
+              color: Colors.titleColor,
+              fontFamily: 'Roboto-Bold',
+            }}>{getBetName(match.officialPrediction.bet)}</Text>
+            <Text style={{
+              fontFamily: 'Roboto-Bold',
+              color: '#AEAEB2',
+            }}>({match.officialPrediction.odd.toFixed(2)})</Text>
+            <View style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              marginLeft: 10,
+            }}>
+             
+              {match.officialPrediction.amount == 1 ? 
+              <DiamondIcon width={16} height={16} /> : 
+              <View style={{
+                flexDirection: 'row'
+              }}>
+                <DiamondIcon width={16} height={16} />
+                <DiamondIcon width={16} height={16} style={{
+                  marginLeft: 4
+                }}/>
+              </View>}
+              
+            </View>
           </View>
         </View> : null}
 
@@ -916,11 +994,11 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
           </View>
         </View> : null}
 
-        {(showLeague || hasPredict())
+        {(showLeague || hasPredict() || match.officialPrediction)
           && (dataManager.getSettings().game != EGAME_BEATBET && dataManager.getSettings().game != EGAME_FIREBALL && !hasCareerPredict() && dataManager.getSettings().game != EGAME_EFOOTBALL/* && dataManager.getSettings().game != EGAME_CAREER*/) ? <View style={{
             height: 5
           }}></View> : null}
-        {showLeague && !match.is_special && !hasPredict() && !hasBet() && !hasFireballPredict() && !hasCareerPredict() && !hasEFootballPredict() ? <View style={{
+        {showLeague && !match.is_special && !hasPredict() && !match.officialPrediction && !hasBet() && !hasFireballPredict() && !hasCareerPredict() && !hasEFootballPredict() ? <View style={{
           height: 16
         }}></View> : null}
         {showLeague && match.is_special && !hasPredict() && !hasBet() && !hasFireballPredict() && !hasCareerPredict() && !hasEFootballPredict() ? <View style={{
@@ -1126,6 +1204,22 @@ export default function MatchItem({ onPress, match, showLeague, onShowMatchPrevi
         }}></View> : null}
       </View>
       {showDate ? renderDate() : null}
+
+      {showOfficialPrediction() ? <View style={{
+        position: 'absolute',
+        top: 6,
+        right: 6,
+        borderRadius: 4,
+        paddingLeft: 5,
+        paddingRight: 5,
+        backgroundColor: dataManager.getOfficialPredictionBGColor(match.officialPrediction)
+      }}>
+        <Text style={{
+          fontFamily: 'Roboto-Bold',
+          fontSize: 11,
+          color: dataManager.getOfficialPredictionColor(match.officialPrediction)
+        }}>{match.officialPrediction.status == 'won' ? strings.won1 : strings.lost1}</Text>
+      </View> : null}
 
       {hasPredict() && match.predict.status > 0 ? <View style={{
         position: 'absolute',

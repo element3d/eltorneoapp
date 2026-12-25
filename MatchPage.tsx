@@ -74,6 +74,7 @@ import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnim
 import MatchEFootballPanel from './MatchEFootballPanel';
 import MatchEFootballSummaryPanel from './MatchEFootballSummaryPanel';
 import MatchTop20EFootballPanel from './MatchTop20EFootballPanel';
+import DeviceInfo from 'react-native-device-info';
 
 const analyticsInstance = getAnalytics(getApp());
 setAnalyticsCollectionEnabled(analyticsInstance, true);
@@ -138,7 +139,7 @@ function MatchAppBar({ match, navigation }) {
           marginBottom: 8,
           fontFamily: 'Roboto-Bold',
           color: 'white'
-        }}>{'www.eltorneo.app'}</Text>
+        }}>{match.league_country ? match.league_country : 'www.eltorneo.app'}</Text>
       </View>
       <TouchableOpacity onPress={() => { navigation.navigate("MatchSettings") }} style={{
         width: 45,
@@ -668,11 +669,16 @@ function MatchPage({ route }): JSX.Element {
 
   useEffect(() => {
     if (gameState == EGAME_ELTORNEO || game == EGAME_CAREER) {
-      getPredicts(match)
       setView(EVIEW_PREDICTIONS)
-      getPredict()
-      getFireballPredict()
-      getEFootbalPredict();
+      if (!match.bet_only) {
+        getPredicts(match)
+        getPredict()
+        getFireballPredict()
+        getEFootbalPredict();
+      } else {
+        setPredictReqFinished(true)
+        setPredictsReqFinished(true)
+      }
     } else if (gameState == EGAME_BEATBET) {
       getBetsSummary(match)
       setView(EVIEW_TOP_BETS)
@@ -784,9 +790,15 @@ function MatchPage({ route }): JSX.Element {
   function getPredicts(m) {
     if (!m) return
 
+    const appVersion = DeviceInfo.getVersion(); 
+
     setPredictsReqFinished(false)
     fetch(`${SERVER_BASE_URL}/api/v1/match/predicts?match_id=${m.id}&season=${match.season}`, {
       method: 'GET',
+      headers: {
+        'Authentication': authManager.getToken() || "",
+        'X-App-Version': appVersion,
+      },
     })
       .then(response => {
         if (response.status != 200) {
@@ -1360,6 +1372,7 @@ function MatchPage({ route }): JSX.Element {
 
     if (isMatchEnded()) return false
     if (isMatchLive()) return false
+    if (match.bet_only) return false;
     let game = dataManager.getSettings().game;
     if (game != EGAME_ELTORNEO && game != EGAME_CAREER && gameState != EGAME_WORLD_CUP) return false;
 
@@ -1395,6 +1408,7 @@ function MatchPage({ route }): JSX.Element {
   }
 
   function isShowTopMatchTime() {
+    if (match.bet_only) return false;
     if (gameState == EGAME_FIREBALL || game == EGAME_BEATBET || gameState == EGAME_EFOOTBALL) return false;
 
     if (isMatchLive()) return false;
@@ -2454,6 +2468,10 @@ function MatchPage({ route }): JSX.Element {
   }
 
   function getBanner() {
+    if (match.league >= 1000) {
+      return `${SERVER_BASE_URL}/data/leagues/UEFA WC Quialification_banner.jpg`;
+    }
+
     if (Colors.mode == 4) {
       return `${SERVER_BASE_URL}/data/leagues/${match?.leagueName}${match?.league_country}_banner_fc27.jpg${dataManager.getImageCacheTime()}`
     }
@@ -2613,11 +2631,11 @@ function MatchPage({ route }): JSX.Element {
                 justifyContent: 'center'
               }}>
 
-                <TeamItem navigation={navigation} team={match.team1} league={match.league} leagueName={match.leagueName} isHome={true} weekType={match.weekType} />
+                <TeamItem navigation={navigation} team={match.team1} league={match.league} leagueName={match.leagueName} isHome={true} weekType={match.weekType} betOnly={match.bet_only} />
 
                 {renderScorePanel()}
 
-                <TeamItem navigation={navigation} team={match.team2} league={match.league} leagueName={match.leagueName} isHome={false} weekType={match.weekType} />
+                <TeamItem navigation={navigation} team={match.team2} league={match.league} leagueName={match.leagueName} isHome={false} weekType={match.weekType} betOnly={match.bet_only} />
               </View>
 
               {game == EGAME_ELTORNEO || game == EGAME_CAREER || game == EGAME_WORLD_CUP ? renderPredictPanel() : null}
@@ -2651,7 +2669,7 @@ function MatchPage({ route }): JSX.Element {
               </View>
             </View> : null}
 
-            {predictsReqFinished ? <ScrollView
+            {predictsReqFinished && !match.bet_only ? <ScrollView
               ref={scrollViewRef}
               horizontal={true}
               contentInsetAdjustmentBehavior="automatic"
@@ -2665,7 +2683,7 @@ function MatchPage({ route }): JSX.Element {
               }}
               showsHorizontalScrollIndicator={false}>
 
-              {game == EGAME_BEATBET ? <ViewChip title={strings.bets} selected={view == EVIEW_TOP_BETS} match={match} onClick={() => { setView(EVIEW_TOP_BETS) }} /> : null}
+              {/* {game == EGAME_BEATBET ? <ViewChip title={strings.bets} selected={view == EVIEW_TOP_BETS} match={match} onClick={() => { setView(EVIEW_TOP_BETS) }} /> : null} */}
               {game == EGAME_ELTORNEO || game == EGAME_CAREER || game == EGAME_WORLD_CUP ? <ViewChip title={strings.predictions2} selected={view == EVIEW_PREDICTIONS} match={match} onClick={() => { setView(EVIEW_PREDICTIONS) }} /> : null}
               {game == EGAME_FIREBALL ? <ViewChip title={strings.predictions2} selected={view == EVIEW_FIREBALL_PREDICTS} match={match} onClick={() => { setView(EVIEW_FIREBALL_PREDICTS) }} /> : null}
               {game == EGAME_EFOOTBALL ? <ViewChip title={strings.predictions2} selected={view == EVIEW_EFOOTBALL_PREDICTS} match={match} onClick={() => { setView(EVIEW_EFOOTBALL_PREDICTS) }} /> : null}
@@ -2692,11 +2710,11 @@ function MatchPage({ route }): JSX.Element {
               {view == EVIEW_PREDICTIONS ? <View style={{
                 marginTop: 20,
               }}>
-                {showEFootballPanel() ? <MatchEFootballPanel match={match} eFootballPredict={eFootballPredict} setEFootballPredict={setEFootballPredict} isMatchLive={isMatchLive()} isMatchEnded={isMatchEnded()} /> : null}
-                {predictsReqFinished && predicts && predicts.beatBetOfficial ? <MatchBeatBetPanel navigation={navigation} predict={predict} match={match} beatBet={predicts.beatBetOfficial} /> : null}
+                {predictsReqFinished && match.officialPrediction ? <MatchBeatBetPanel navigation={navigation} predict={predict} match={match} beatBet={match.officialPrediction} /> : null}
+                {showEFootballPanel() && !match.bet_only ? <MatchEFootballPanel match={match} eFootballPredict={eFootballPredict} setEFootballPredict={setEFootballPredict} isMatchLive={isMatchLive()} isMatchEnded={isMatchEnded()} /> : null}
                 {predictsReqFinished && predicts && predicts.numPredicts ? <MatchPredictsSummaryPanel2 match={match} onUnlock={onUnlock} adLoaded={loaded} blockForAd={blockForAd} predicts={predicts}></MatchPredictsSummaryPanel2> : null}
                 {predictsReqFinished && top20Predicts && top20Predicts.predicts.length ? <MatchTop20PredictsPanel onUnlock={onUnlock} adLoaded={loaded} match={match} blockForAd={blockForAd} isMatchEnded={isMatchEnded()} navigation={navigation} top20Predicts={top20Predicts} /> : null}
-                {predictsReqFinished && !predicts?.numPredicts ? <Text style={{
+                {predictsReqFinished && !predicts?.numPredicts && !match.bet_only ? <Text style={{
                   color: '#8E8E93',
                   fontSize: 14,
                   fontFamily: 'Roboto-Bold',
@@ -2792,7 +2810,7 @@ function MatchPage({ route }): JSX.Element {
         {<SquareIcon width={46} height={46} />}
       </TouchableOpacity> : null}
 
-      <Gamepad onShowMenu={onShowGamepadMenu} />
+      {!match.bet_only ? <Gamepad onShowMenu={onShowGamepadMenu} /> : null}
       {showGamepadMenu ? <GamepadMenu onClose={() => setShowGamepadMenu(false)} onChangeGame={onChangeGame} /> : null}
       {showMatchPreview ? <MatchPreviewDialog match={previewMatch} onClose={onCloseMatchPreview} /> : null}
       {showFailPlayDialog ? <FairPlayDialog onClose={() => { setShowFailPlayDialog(false) }} /> : null}

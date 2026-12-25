@@ -1,53 +1,65 @@
 import React from 'react';
-import LegendIconSvg from './assets/LegendIcon.svg'
-import ProIconSvg from './assets/ProIcon.svg'
-import AmateurIconSvg from './assets/AmateurIcon.svg'
-import RegularIconSvg from './assets/RegularIcon.svg'
-import SuperstarIconSvg from './assets/SuperstarIcon.svg'
+import { Image } from 'react-native';
 
+const legendIcon = require('./assets/icons/legend/legend.png');
 const LegendIcon = React.memo(function LegendIcon({ size = 26 }) {
     return (
-        <LegendIconSvg
-            width={size}
-            height={size}
+        <Image
+            source={legendIcon}
+            style={{ width: size, height: size }}
+            resizeMode="contain"
+            fadeDuration={0}
         />
     );
 });
 
-const ProIcon = React.memo(function LegendIcon({ size = 30 }) {
+const proIcon = require('./assets/icons/pro/pro.png');
+const ProIcon = React.memo(function ProIcon({ size = 26 }) {
     return (
-        <ProIconSvg
-            width={size}
-            height={size - 6}
+        <Image
+            source={proIcon}
+            style={{ width: size, height: size }}
+            resizeMode="contain"
+            fadeDuration={0}
         />
     );
 });
 
-const AmateurIcon = React.memo(function LegendIcon({ size = 22 }) {
+const amateurIcon = require('./assets/icons/amateur/amateur.png');
+const AmateurIcon = React.memo(function AmateurIcon({ size = 26 }) {
     return (
-        <AmateurIconSvg
-            width={size}
-            height={size}
+        <Image
+            source={amateurIcon}
+            style={{ width: size, height: size }}
+            resizeMode="contain"
+            fadeDuration={0}
         />
     );
 });
 
-const RegularIcon = React.memo(function RegularIcon({ size = 22 }) {
+const regularIcon = require('./assets/icons/regular/regular.png');
+const RegularIcon = React.memo(function RegularIcon({ size = 26 }) {
     return (
-        <RegularIconSvg
-            width={size}
-            height={size}
+        <Image
+            source={regularIcon}
+            style={{ width: size, height: size }}
+            resizeMode="contain"
+            fadeDuration={0}
         />
     );
 });
 
-const SuperstarIcon = React.memo(function SuperstarIcon({ size = 22 }) {
+const superstarIcon = require('./assets/icons/superstar/superstar.png');
+const SuperstarIcon = React.memo(function SuperstarIcon({ size = 26 }) {
     return (
-        <SuperstarIconSvg
-            width={size}
-            height={size}
+        <Image
+            source={superstarIcon}
+            style={{ width: size, height: size }}
+            resizeMode="contain"
+            fadeDuration={0}
         />
     );
 });
+
 
 export { LegendIcon, ProIcon, AmateurIcon, RegularIcon, SuperstarIcon }

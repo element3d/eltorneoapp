@@ -65,7 +65,7 @@ const NativeAdComp = (({ forceNativeAd = false }) => {
                 marginBottom: 8,
                 flexDirection: 'row'
             }}>
-                {loading ? <ActivityIndicator color={'#FF2882'} style={{
+                {loading ? <ActivityIndicator color={Colors.primary} style={{
                     width: 20,
                     height: 20,
                 }} size={'small'} /> :
